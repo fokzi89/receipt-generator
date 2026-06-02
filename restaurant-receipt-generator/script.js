@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (action === 'align-right') state.align = 'right';
             
             // Auto update preview on format change
-            generateReceipts();
+            renderQueue();
         });
     });
 
@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
     fontSelect.addEventListener('change', () => {
         if (!activeInputId) return;
         formattingState[activeInputId].fontFamily = fontSelect.value;
-        generateReceipts();
+        renderQueue();
     });
 
     // --- Items Logic ---
@@ -154,9 +154,19 @@ document.addEventListener('DOMContentLoaded', () => {
     renderItems();
 
     // --- Generation & Rendering ---
-    const btnGenerate = document.getElementById('btn-generate');
+    const btnQueue = document.getElementById('btn-queue');
+    const btnClear = document.getElementById('btn-clear');
+    const btnPrint = document.getElementById('btn-print');
     const previewContainer = document.getElementById('a4-preview');
     const template = document.getElementById('receipt-template');
+
+    // Load queue from localStorage
+    let printQueue = JSON.parse(localStorage.getItem('receiptQueue')) || [];
+    let editingIndex = -1;
+
+    function saveQueue() {
+        localStorage.setItem('receiptQueue', JSON.stringify(printQueue));
+    }
 
     function applyFormat(element, inputId) {
         if (!element || !formattingState[inputId]) return;
@@ -168,27 +178,55 @@ document.addEventListener('DOMContentLoaded', () => {
         element.style.fontFamily = state.fontFamily;
     }
 
-    function generateReceipts() {
+    function renderQueue() {
         previewContainer.innerHTML = '';
-        const totals = calculateTotals();
-
-        for (let i = 0; i < 3; i++) {
+        
+        printQueue.forEach((txn, index) => {
             const clone = template.content.cloneNode(true);
             
-            // Populate Details and apply formats
+            const editBtn = clone.querySelector('.btn-edit-receipt');
+            if (editBtn) {
+                editBtn.addEventListener('click', () => {
+                    editingIndex = index;
+                    
+                    formInputs.forEach(input => {
+                        input.value = txn.details[input.id] || '';
+                    });
+                    
+                    document.getElementById('vatPercent').value = txn.totals.vatPercent || 7.5;
+                    
+                    items = JSON.parse(JSON.stringify(txn.items));
+                    renderItems();
+                    
+                    document.getElementById('btn-queue').textContent = 'Update Receipt';
+                    
+                    document.querySelector('.tab-btn[data-target="tab-restaurant"]').click();
+                });
+            }
+
+            const deleteBtn = clone.querySelector('.btn-delete-receipt');
+            if (deleteBtn) {
+                deleteBtn.addEventListener('click', () => {
+                    printQueue.splice(index, 1);
+                    saveQueue();
+                    renderQueue();
+                });
+            }
+
+            // Populate Details
             formInputs.forEach(input => {
                 const targetId = input.dataset.targetId;
                 if (!targetId) return;
                 const targets = clone.querySelectorAll('#' + targetId);
                 targets.forEach(t => {
-                    t.textContent = input.value;
+                    t.textContent = txn.details[input.id] || '';
                     applyFormat(t, input.id);
                 });
             });
 
             // Populate Items
             const rItemsList = clone.querySelector('.r-items-list');
-            items.forEach(item => {
+            txn.items.forEach(item => {
                 const rItem = document.createElement('div');
                 rItem.className = 'r-item';
                 rItem.innerHTML = `
@@ -200,27 +238,68 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             // Populate Totals
-            clone.querySelector('.val-subtotal').textContent = totals.subtotal.toFixed(2);
-            clone.querySelector('.val-vat-perc').textContent = totals.vatPercent;
-            clone.querySelector('.val-vat-amt').textContent = totals.vatAmount.toFixed(2);
-            clone.querySelector('.val-total').textContent = totals.total.toFixed(2);
+            clone.querySelector('.val-subtotal').textContent = txn.totals.subtotal.toFixed(2);
+            clone.querySelector('.val-vat-perc').textContent = txn.totals.vatPercent;
+            clone.querySelector('.val-vat-amt').textContent = txn.totals.vatAmount.toFixed(2);
+            clone.querySelector('.val-total').textContent = txn.totals.total.toFixed(2);
 
             previewContainer.appendChild(clone);
-        }
+        });
     }
 
-    btnGenerate.addEventListener('click', generateReceipts);
-    
-    // Auto-update on typing for better UX
-    formInputs.forEach(input => input.addEventListener('input', generateReceipts));
+    if (btnQueue) {
+        btnQueue.addEventListener('click', () => {
+            const details = {};
+            formInputs.forEach(input => {
+                details[input.id] = input.value;
+            });
+            
+            const totals = calculateTotals();
+            
+            const transaction = {
+                id: 'TXN-' + Math.floor(Math.random() * 1000000),
+                details: details,
+                items: JSON.parse(JSON.stringify(items)),
+                totals: totals
+            };
+
+            if (editingIndex > -1) {
+                // Keep the same ID if we are just updating an existing transaction
+                transaction.id = printQueue[editingIndex].id;
+                printQueue[editingIndex] = transaction;
+                editingIndex = -1;
+                btnQueue.textContent = 'Add to Print Queue';
+            } else {
+                printQueue.push(transaction);
+            }
+            
+            saveQueue();
+            renderQueue();
+
+            // Reset for next transaction
+            document.getElementById('restTxn').value = 'TXN-' + Math.floor(Math.random() * 1000000);
+            document.getElementById('restTime').value = new Date().toLocaleString();
+            items = [{ name: '', qty: 1, amt: 0 }];
+            renderItems();
+        });
+    }
+
+    if (btnClear) {
+        btnClear.addEventListener('click', () => {
+            printQueue = [];
+            saveQueue();
+            renderQueue();
+        });
+    }
 
     // Initial load
-    generateReceipts();
+    renderQueue();
 
     // --- Print ---
-    const btnPrint = document.getElementById('btn-print');
-    btnPrint.addEventListener('click', () => {
-        generateReceipts();
-        window.print();
-    });
+    if (btnPrint) {
+        btnPrint.addEventListener('click', () => {
+            renderQueue();
+            window.print();
+        });
+    }
 });

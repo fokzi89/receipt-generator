@@ -110,8 +110,9 @@
                 </div>
 
                 <div class="form-actions">
-                    <button type="button" id="btn-generate" class="btn-primary">Generate Receipt</button>
-                    <button type="button" id="btn-print" class="btn-success">Save as PDF / Print</button>
+                    <button type="button" id="btn-queue" class="btn-primary">Add to Print Queue</button>
+                    <button type="button" id="btn-clear" class="btn-secondary" style="margin-bottom:10px;">Clear Queue</button>
+                    <button type="button" id="btn-print" class="btn-success">Print Queue</button>
                 </div>
             </form>
         </div>
@@ -127,6 +128,8 @@
     <!-- Hidden Template for a Single Receipt -->
     <template id="receipt-template">
         <div class="receipt">
+            <button type="button" class="btn-edit-receipt hide-on-print" title="Edit Receipt">&#9998;</button>
+            <button type="button" class="btn-delete-receipt hide-on-print" title="Remove from Queue">&times;</button>
             <div class="receipt-content">
                 <div class="r-header">
                     <div class="r-name format-target" id="out-restName"></div>
