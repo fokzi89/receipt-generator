@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Receipt Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Left Panel: Controls & Form -->
+        <div class="left-panel hide-on-print">
+            <header>
+                <h1>Receipt Generator</h1>
+            </header>
+
+            <!-- Formatting Toolbar -->
+            <div class="toolbar" id="formatting-toolbar">
+                <select id="font-family" title="Font Family">
+                    <option value="var(--font-receipt)">Monospace 1</option>
+                    <option value="'Courier Prime', monospace">Monospace 2</option>
+                    <option value="'Inter', sans-serif">Sans-serif</option>
+                </select>
+                <button type="button" data-action="decrease-size" title="Decrease Font Size">A-</button>
+                <button type="button" data-action="increase-size" title="Increase Font Size">A+</button>
+                <button type="button" data-action="bold" title="Bold">B</button>
+                <button type="button" data-action="italic" title="Italic">I</button>
+                <button type="button" data-action="align-left" title="Align Left">L</button>
+                <button type="button" data-action="align-center" title="Align Center">C</button>
+                <button type="button" data-action="align-right" title="Align Right">R</button>
+                <div class="toolbar-hint">Select a text field below to format it</div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" data-target="tab-restaurant">Restaurant Details</button>
+                <button class="tab-btn" data-target="tab-items">Items & Totals</button>
+            </div>
+
+            <!-- Form Content -->
+            <form id="receipt-form">
+                <!-- Tab: Restaurant Details -->
+                <div id="tab-restaurant" class="tab-content active">
+                    <div class="form-group">
+                        <label>Restaurant Name</label>
+                        <input type="text" id="restName" data-target-id="out-restName" value="DELICIOUS BITES">
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <input type="text" id="restAddress" data-target-id="out-restAddress" value="123 Food Street, Cityville">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" id="restPhone" data-target-id="out-restPhone" value="+1 234 567 8900">
+                    </div>
+                    <div class="form-group">
+                        <label>Date / Time</label>
+                        <input type="text" id="restTime" data-target-id="out-restTime" value="">
+                    </div>
+                    <div class="form-group">
+                        <label>Transaction ID</label>
+                        <input type="text" id="restTxn" data-target-id="out-restTxn" value="TXN-001234">
+                    </div>
+                    <div class="form-group">
+                        <label>Sales Person</label>
+                        <input type="text" id="restSalesPerson" data-target-id="out-restSalesPerson" value="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label>Footer Message</label>
+                        <input type="text" id="restFooter" data-target-id="out-restFooter" value="Thank you for dining with us!">
+                    </div>
+                    <div class="form-group">
+                        <label>Powered By</label>
+                        <input type="text" id="restPowered" data-target-id="out-restPowered" value="Powered by App">
+                    </div>
+                </div>
+
+                <!-- Tab: Items -->
+                <div id="tab-items" class="tab-content">
+                    <div class="items-header">
+                        <span>Item Name</span>
+                        <span>Qty</span>
+                        <span>Amount</span>
+                        <span></span>
+                    </div>
+                    <div id="items-container">
+                        <!-- Dynamic Item Rows Go Here -->
+                    </div>
+                    <button type="button" id="btn-add-item" class="btn-secondary">+ Add Item</button>
+
+                    <div class="totals-section">
+                        <div class="form-group">
+                            <label>VAT (%)</label>
+                            <input type="number" id="vatPercent" value="7.5" step="0.1">
+                        </div>
+                        <div class="calc-row">
+                            <span>Subtotal:</span>
+                            <span id="display-subtotal">0.00</span>
+                        </div>
+                        <div class="calc-row">
+                            <span>VAT Amount:</span>
+                            <span id="display-vat">0.00</span>
+                        </div>
+                        <div class="calc-row total-row">
+                            <span>Total:</span>
+                            <span id="display-total">0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" id="btn-generate" class="btn-primary">Generate Receipt</button>
+                    <button type="button" id="btn-print" class="btn-success">Save as PDF / Print</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Right Panel: Preview A4 -->
+        <div class="right-panel">
+            <div class="a4-page landscape" id="a4-preview">
+                <!-- 6 Receipts will be generated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Template for a Single Receipt -->
+    <template id="receipt-template">
+        <div class="receipt">
+            <div class="receipt-content">
+                <div class="r-header">
+                    <div class="r-name format-target" id="out-restName"></div>
+                    <div class="r-address format-target" id="out-restAddress"></div>
+                    <div class="r-phone format-target" id="out-restPhone"></div>
+                </div>
+                
+                <div class="r-divider">--------------------------------</div>
+                
+                <div class="r-info">
+                    <div><span class="format-target" id="out-restTime"></span></div>
+                    <div><span class="format-target" id="out-restTxn"></span></div>
+                    <div><span class="format-target" id="out-restSalesPerson"></span></div>
+                </div>
+                
+                <div class="r-divider">--------------------------------</div>
+                
+                <div class="r-items-header">
+                    <span class="item-name">ITEM</span>
+                    <span class="item-qty">QTY</span>
+                    <span class="item-amt">AMT</span>
+                </div>
+                
+                <div class="r-items-list">
+                    <!-- Items injected here -->
+                </div>
+                
+                <div class="r-divider">--------------------------------</div>
+                
+                <div class="r-totals">
+                    <div class="r-row">
+                        <span>SUBTOTAL</span>
+                        <span class="val-subtotal"></span>
+                    </div>
+                    <div class="r-row">
+                        <span>VAT (<span class="val-vat-perc"></span>%)</span>
+                        <span class="val-vat-amt"></span>
+                    </div>
+                    <div class="r-row r-grand-total">
+                        <span>TOTAL</span>
+                        <span class="val-total"></span>
+                    </div>
+                </div>
+                
+                <div class="r-divider">--------------------------------</div>
+                
+                <div class="r-footer">
+                    <div class="format-target" id="out-restFooter"></div>
+                    <div class="format-target" id="out-restPowered"></div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <script src="script.js"></script>
+</body>
+</html>

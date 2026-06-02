@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipt Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container no-print">
+        <div class="form-section">
+            <h2>Receipt Details</h2>
+            <form id="receiptForm">
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="text" id="inputAmount" value="250,000.00">
+                </div>
+                <div class="form-group">
+                    <label>Transaction Type</label>
+                    <input type="text" id="inputType" value="Debit">
+                </div>
+                <div class="form-group">
+                    <label>Transaction Date</label>
+                    <input type="text" id="inputDate" value="26-05-2026 09:29:07">
+                </div>
+                <div class="form-group">
+                    <label>Session ID</label>
+                    <input type="text" id="inputSessionId" value="">
+                </div>
+                <div class="form-group">
+                    <label>Reference ID</label>
+                    <input type="text" id="inputRefId" value="000015260526212904553448674001">
+                </div>
+                <div class="form-group">
+                    <label>Debit Account</label>
+                    <input type="text" id="inputDebitAcc" value="Afokeoghene Akpomiemie - 2002***760">
+                </div>
+                <div class="form-group">
+                    <label>Credit Account</label>
+                    <input type="text" id="inputCreditAcc" value="8065843580">
+                </div>
+                <div class="form-group">
+                    <label>Beneficiary</label>
+                    <input type="text" id="inputBeneficiary" value="OnyeJefu Hanza Isah">
+                </div>
+                <div class="form-group">
+                    <label>Bank</label>
+                    <input type="text" id="inputBank" value="OPAY">
+                </div>
+                <div class="form-group">
+                    <label>Narration</label>
+                    <input type="text" id="inputNarration" value="Surgery">
+                </div>
+                <button type="button" class="btn" onclick="window.print()">Print / Save PDF</button>
+            </form>
+        </div>
+        
+        <div class="preview-section">
+            <p style="text-align:center; color:#666; margin-bottom: 10px;">Live Preview</p>
+            <!-- Receipt starts here -->
+            <div class="receipt" id="receipt">
+                <div class="receipt-header">
+                    <div class="logo-container">
+                        <!-- Zenith Logo Image: Save your logo image as logo.png in this folder -->
+                        <img src="logo.jpeg" alt="Zenith Logo" class="logo" onerror="this.style.display='none';">
+                    </div>
+                    <div class="receipt-title">TRANSACTION RECEIPT</div>
+                    <div class="receipt-amount-large">
+                        <span class="currency">₦</span> <span id="displayAmountTop">250,000.00</span>
+                    </div>
+                </div>
+                
+                <div class="receipt-body">
+                    <div class="row">
+                        <div class="col-label">Transaction Type</div>
+                        <div class="col-value" id="displayType">Debit</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-label">Transaction Date</div>
+                        <div class="col-value" id="displayDate">26-05-2026 09:29:07</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-label">Session ID</div>
+                        <div class="col-value" id="displaySessionId"></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-label">Reference ID</div>
+                        <div class="col-value" id="displayRefId">000015260526212904553448674001</div>
+                    </div>
+                    
+                    <div class="divider"></div>
+                    
+                    <div class="row">
+                        <div class="col-label">Debit Account</div>
+                        <div class="col-value" id="displayDebitAcc">Afokeoghene Akpomiemie - 2002***760</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-label">Credit Account</div>
+                        <div class="col-value" id="displayCreditAcc">8065843580</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-label">Beneficiary</div>
+                        <div class="col-value" id="displayBeneficiary">OnyeJefu Hanza Isah</div>
+                    </div>
+                    
+                    <div class="divider"></div>
+                    
+                    <div class="row">
+                        <div class="col-label">Bank</div>
+                        <div class="col-value" id="displayBank">OPAY</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-label">Narration</div>
+                        <div class="col-value" id="displayNarration">Surgery</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-label">Amount</div>
+                        <div class="col-value"><span id="displayAmountBottom">250,000.00</span></div>
+                    </div>
+                </div>
+                
+                <div class="receipt-footer">
+                    <div class="open-account-text">Open a Zenith Bank account, visit</div>
+                    <div class="website-pill">
+                        <span class="website-url">www.zenithbank.com/openaccount</span>
+                        <div class="search-icon-circle">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="white">
+                                <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="red-line"></div>
+                    
+                    <div class="disclaimer">
+                        <strong>Disclaimer:</strong> Your transaction has been successfully processed. Note, however, that completion of any transfer may be affected by other factors including but not limited to transmission errors, incomplete information, fluctuations on the network/internet, interruptions, glitch, delayed information or other matters beyond the Bank's control which may impact on the transaction and for which the Bank will not be liable. All transactions are subject to Zenith Bank confirmation and fraud proof verification.
+                        <br><br>
+                        For any other assistance, kindly contact us on <br>
+                        <span class="red-text">zenithdirect@zenithbank.com</span> and <span class="red-text">234-201-2787000</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Printable version that will only show on print -->
+    <div class="print-only">
+        <!-- Will be populated by JS -->
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
